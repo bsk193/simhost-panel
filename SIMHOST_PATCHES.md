@@ -27,7 +27,7 @@ marker comment so you can grep for them.
 
 ---
 
-## Override files (Laravel/Vite resolves these automatically)
+## Override / new files (no merge conflict risk)
 
 These files have no upstream counterpart that we modify — they're
 either net-new or use Laravel/Filament's standard override mechanism
@@ -38,6 +38,21 @@ should never happen on these.
   retints Pelican's brand tokens to SimHost red/gold/black. Loaded by
   the Filament render hook in `PanelProvider.php`. Vite auto-discovers
   it via `globSync('resources/css/**/*.css')` in `vite.config.js`.
+
+- `docker-compose.yml` + `.env.compose.example` — **production config.**
+  Panel + MariaDB + Redis bound to `127.0.0.1:8181`, designed to run
+  on the user's existing HestiaCP VPS behind HestiaCP's nginx proxy.
+  Env vars set `SKIP_CADDY=true` + `BEHIND_PROXY=true` so the panel
+  image's built-in Caddy stays out of HestiaCP's way on ports 80/443.
+  See `docs/pelican-deploy.md` in the storefront repo for the full
+  install walkthrough.
+
+- `railway.toml` — alternative path: Railway service config that builds
+  from `Dockerfile.dev` and health-checks `/up`. Not the production
+  path — kept for failover or future migration. If you ever switch to
+  Railway, add MySQL + Redis services and a `/pelican-data` volume in
+  the dashboard, then set the env vars listed in `docs/pelican-deploy.md`
+  §8.
 
 ---
 

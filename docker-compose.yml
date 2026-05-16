@@ -1,0 +1,111 @@
+# SimHost panel — production docker-compose (HestiaCP VPS).
+#
+# This is the production config: panel + MariaDB + Redis on the user's
+# existing HestiaCP VPS. The panel container binds 127.0.0.1:8181, and
+# HestiaCP's nginx is the public reverse proxy at panel.simhost.com.
+# HestiaCP also handles the Let's Encrypt cert.
+#
+# Wings is NOT in here — it runs on separate game-host VPSes (one per
+# region). See docs/pelican-deploy.md.
+#
+# ------------------------------------------------------------------
+# First-time bring-up
+# ------------------------------------------------------------------
+# 1. Copy `.env.compose.example` to `.env` next to this file and set
+#    DB_PASSWORD.
+# 2. `docker compose build` (~5 min on first run).
+# 3. `docker compose up -d`
+# 4. In HestiaCP: add Web Domain `panel.simhost.com`, enable Proxy
+#    Support pointing at `http://127.0.0.1:8181`, enable Let's Encrypt.
+# 5. Visit https://panel.simhost.com — Pelican's installer wizard
+#    opens. Use these connection details when it prompts:
+#       DB host: database     DB port: 3306
+#       DB name: panel        DB user: pelican
+#       DB pass: <whatever you put in .env DB_PASSWORD>
+#       Redis host: cache     Redis port: 6379
+#    The installer writes /pelican-data/.env inside the panel-data
+#    volume — that file is the source of truth from then on.
+# 6. After install: `docker compose exec panel php artisan p:user:make`
+#    to create the first admin user.
+#
+# ------------------------------------------------------------------
+# Updates
+# ------------------------------------------------------------------
+#   git pull                # picks up SimHost + upstream changes
+#   docker compose build    # rebuild image
+#   docker compose up -d    # rolling restart
+#   docker compose exec panel php artisan migrate --force
+#
+
+services:
+  panel:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: simhost/panel:local
+    container_name: simhost-panel
+    restart: unless-stopped
+    networks: [simhost]
+    # Bind only to localhost — HestiaCP's nginx is the public proxy.
+    # Don't expose 80/443; HestiaCP already owns them on the host.
+    ports:
+      - "127.0.0.1:8181:80"
+    volumes:
+      - panel-data:/pelican-data
+    environment:
+      APP_NAME: SimHost
+      APP_URL: https://panel.simhost.com
+      APP_TIMEZONE: UTC
+      APP_LOCALE: en
+      # Skip the panel image's built-in Caddy; HestiaCP's nginx handles
+      # TLS and HTTP. Tell Pelican it's behind a proxy so it generates
+      # correct URLs and trusts X-Forwarded-* headers.
+      SKIP_CADDY: "true"
+      BEHIND_PROXY: "true"
+      TRUSTED_PROXIES: "*"
+      MAIL_FROM_NAME: SimHost
+      MAIL_FROM_ADDRESS: no-reply@simhost.com
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_started
+
+  database:
+    image: mariadb:11
+    container_name: simhost-database
+    restart: unless-stopped
+    networks: [simhost]
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    environment:
+      MARIADB_USER: pelican
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_DATABASE: panel
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cache:
+    image: redis:7-alpine
+    container_name: simhost-cache
+    restart: unless-stopped
+    networks: [simhost]
+    volumes:
+      - redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+
+networks:
+  simhost:
+    name: simhost
+
+volumes:
+  panel-data:
+    name: simhost-panel-data
+  mariadb-data:
+    name: simhost-mariadb-data
+  redis-data:
+    name: simhost-redis-data

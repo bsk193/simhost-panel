@@ -1,0 +1,22 @@
+# Railway service config for the SimHost Pelican panel.
+#
+# Railway picks this up automatically when the repo is connected. The
+# rest of the setup (env vars, attached MySQL/Redis, persistent volume)
+# happens in the Railway dashboard — see docs/pelican-deploy.md in the
+# storefront repo.
+#
+# Why Dockerfile.dev (not Dockerfile): the production Dockerfile pulls
+# from `localhost:5000/base-php` (Pelican's internal CI base image)
+# which isn't publicly available. Dockerfile.dev uses public
+# `php:8.4-fpm-alpine` and produces an equivalent runtime image — it's
+# named ".dev" only because Pelican's CI uses Dockerfile for releases.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile.dev"
+
+[deploy]
+healthcheckPath = "/up"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
