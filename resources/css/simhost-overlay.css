@@ -1,0 +1,81 @@
+/*
+ * SimHost brand overlay for the Pelican Panel.
+ * Drop this into `resources/css/simhost-overlay.css` in your Pelican
+ * fork, register it in vite.config.js as a build input, and load it
+ * AFTER `app.css` in the layout. See ../pelican-fork.md.
+ *
+ * Uses the same HSL values the SimHost storefront uses so the panel
+ * looks like one product with the marketing site.
+ */
+
+:root,
+.dark {
+  /* Brand red — primary accents, buttons, focus rings */
+  --brand-red: 0 84% 55%;
+  --brand-red-bright: 0 84% 60%;
+
+  /* Warm gold — featured states, "premium" highlights */
+  --brand-gold: 42 85% 55%;
+  --brand-gold-bright: 42 90% 60%;
+
+  /* Deep near-black surfaces */
+  --brand-black: 0 0% 5%;
+}
+
+/* Pelican uses Tailwind/CSS-vars driven theming. We override the
+ * primary token to brand red and a couple of semantic tokens to gold. */
+:root {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 7%;
+  --primary: var(--brand-red);
+  --primary-foreground: 0 0% 100%;
+  --accent: var(--brand-gold);
+  --accent-foreground: 0 0% 7%;
+  --ring: var(--brand-red);
+  --radius: 0.6rem;
+}
+
+.dark {
+  --background: var(--brand-black);
+  --foreground: 0 0% 98%;
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 98%;
+  --primary: var(--brand-red-bright);
+  --primary-foreground: 0 0% 100%;
+  --accent: var(--brand-gold-bright);
+  --accent-foreground: 0 0% 7%;
+  --border: 0 0% 16%;
+  --input: 0 0% 16%;
+  --ring: var(--brand-red-bright);
+}
+
+/* Re-tint the Pelican sidebar / topbar to lean into the SimHost vibe.
+ * Tweak selectors as Pelican upstream evolves; these are the currently
+ * stable hooks at time of writing. */
+[data-theme='dark'] aside,
+.dark aside.sidebar,
+.dark nav.topbar {
+  background: hsl(var(--brand-black));
+  border-color: hsl(0 0% 12%);
+}
+
+/* Replace Pelican's "primary button" style with SimHost gold for the
+ * destructive-positive moments (deploy, save changes). */
+.btn-primary,
+button[data-variant='primary'] {
+  background: hsl(var(--brand-gold)) !important;
+  color: hsl(var(--brand-black)) !important;
+}
+.btn-primary:hover,
+button[data-variant='primary']:hover {
+  background: hsl(var(--brand-gold-bright)) !important;
+}
+
+/* Signature gold-glow ring, matches the storefront card-glow.
+ * Apply to .featured / .highlight cards if upstream ever adds them. */
+.simhost-glow {
+  box-shadow:
+    0 0 0 1px hsl(var(--brand-gold) / 0.5),
+    0 6px 24px -8px hsl(var(--brand-gold) / 0.35);
+  border-color: hsl(var(--brand-gold) / 0.5);
+}

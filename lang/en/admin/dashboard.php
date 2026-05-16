@@ -1,7 +1,8 @@
 <?php
 
+// SIMHOST: brand strings replaced (Pelican → SimHost). See SIMHOST_PATCHES.md.
 return [
-    'heading' => 'Welcome to Pelican!',
+    'heading' => 'Welcome to SimHost!',
     'version' => 'Version: :version',
     'advanced' => 'Advanced',
     'server' => 'Server',
@@ -27,11 +28,11 @@ return [
             'heading' => 'No Nodes Detected',
             'content' => "It looks like you don't have any Nodes set up yet, but don't worry because you click the action button to create your first one!",
             'extra_note' => 'If you run into any issues, please report them on GitHub.',
-            'button_label' => 'Create first Node in Pelican',
+            'button_label' => 'Create first Node in SimHost',
         ],
         'intro-support' => [
-            'heading' => 'Support Pelican',
-            'content' => 'Thank you for using Pelican, this could only be achieved through the support of you, our contributors, and the rest of our supporters!',
+            'heading' => 'Support SimHost',
+            'content' => 'Thank you for using SimHost — built on the open-source Pelican panel. We support the upstream project and contribute back where we can.',
             'extra_note' => 'We appreciate any and all support from anybody.',
             'button_translate' => 'Help Translate',
             'button_donate' => 'Donate Directly',

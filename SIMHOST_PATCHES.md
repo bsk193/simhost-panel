@@ -1,0 +1,99 @@
+# SimHost patches to upstream Pelican
+
+This file is the registry of every change SimHost has made to the
+upstream Pelican source. **Re-check each entry after every upstream
+merge** — that's the whole point of having this list.
+
+Search the repo for `// SIMHOST` (PHP/JS) or `/* SIMHOST */` (CSS) to
+find inline edits.
+
+---
+
+## Inline source edits (re-check on every upstream merge)
+
+These touch upstream files directly. Each one carries a `// SIMHOST`
+marker comment so you can grep for them.
+
+- `lang/en/admin/dashboard.php` — replaced 4 "Pelican" brand strings
+  with "SimHost" wording. Re-check this file when upstream changes the
+  admin dashboard copy. Easiest update: re-pull upstream, then re-apply
+  the same find-and-replace.
+
+- `app/Providers/Filament/PanelProvider.php` — added a Filament
+  `HEAD_END` render hook that injects `resources/css/simhost-overlay.css`
+  into all three panels (admin, app, server). The added imports and
+  `->renderHook(...)` call are at the bottom of `panel()`. If upstream
+  refactors `PanelProvider`, re-add the same render-hook line.
+
+---
+
+## Override files (Laravel/Vite resolves these automatically)
+
+These files have no upstream counterpart that we modify — they're
+either net-new or use Laravel/Filament's standard override mechanism
+(`resources/views/vendor/...`, `lang/<locale>/...`). Merge conflicts
+should never happen on these.
+
+- `resources/css/simhost-overlay.css` — single-file CSS overlay that
+  retints Pelican's brand tokens to SimHost red/gold/black. Loaded by
+  the Filament render hook in `PanelProvider.php`. Vite auto-discovers
+  it via `globSync('resources/css/**/*.css')` in `vite.config.js`.
+
+---
+
+## Brand assets (drop-in replacements in `public/`)
+
+The actual SimHost favicon, logos, and OG image still need to be
+authored. Until they exist, Pelican's defaults render. Replacements go
+at:
+
+```
+public/favicon.ico
+public/pelican.svg               (or rename to public/simhost.svg + update refs)
+public/assets/logo.svg
+public/assets/logo-light.svg
+public/assets/logo-mark.svg
+public/assets/og-image.png       1200×630
+```
+
+When you drop these in, **also** update `APP_LOGO` / `APP_FAVICON` in
+`.env` if you renamed any paths. The Filament `PanelProvider` reads
+`config('app.logo')` and `config('app.favicon')`.
+
+---
+
+## Brand config in `.env`
+
+Already set in `.env.example`:
+
+```env
+APP_NAME=SimHost
+APP_URL=https://panel.simhost.com
+MAIL_FROM_NAME="SimHost"
+MAIL_FROM_ADDRESS=no-reply@simhost.com
+```
+
+`APP_NAME` flows automatically into the default Laravel email layout
+("© Year SimHost"), the panel `<title>`, and most copy that uses
+`config('app.name')`.
+
+---
+
+## Future work (not blocking, log here so it doesn't get lost)
+
+- **Branded email templates.** Run `php artisan vendor:publish --tag=laravel-mail`
+  + `--tag=laravel-notifications` to materialize editable copies under
+  `resources/views/vendor/mail/` and `resources/views/vendor/notifications/`,
+  then drop the SimHost logo into `header.blade.php` and re-color the
+  button styles. Default templates already render `APP_NAME`, so this
+  is purely cosmetic.
+
+- **Real brand assets.** See "Brand assets" section above.
+
+- **More inline string edits.** Walk the panel UI hunting for the word
+  "Pelican" and add overrides as needed. Each hit either has a lang
+  key (override in the matching `lang/en/*.php` file with a `// SIMHOST`
+  marker) or is hardcoded in a Blade — for hardcoded strings, prefer
+  filing an upstream issue to make the string translatable, falling
+  back to a `resources/views/vendor/<package>/...` override only if
+  upstream rejects the change.
