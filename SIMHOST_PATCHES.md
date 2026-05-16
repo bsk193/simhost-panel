@@ -19,11 +19,20 @@ marker comment so you can grep for them.
   admin dashboard copy. Easiest update: re-pull upstream, then re-apply
   the same find-and-replace.
 
-- `app/Providers/Filament/PanelProvider.php` — added a Filament
-  `HEAD_END` render hook that injects `resources/css/simhost-overlay.css`
-  into all three panels (admin, app, server). The added imports and
-  `->renderHook(...)` call are at the bottom of `panel()`. If upstream
-  refactors `PanelProvider`, re-add the same render-hook line.
+- `app/Providers/Filament/PanelProvider.php` — two SimHost-specific
+  additions at the bottom of `panel()`:
+  1. **`->colors([...])`** — sets `primary` and `danger` to SimVendor
+     red (`#ED2C2C` ≈ HSL 0 84% 55%), `warning` to brand gold
+     (`#EEB32B` ≈ HSL 42 85% 55%), `gray` to Zinc. **Filament v5
+     compiles palettes from these at build time** — this is the only
+     way to brand Filament's existing utility classes. The earlier
+     CSS-only approach didn't work because the classes are already
+     compiled. Re-add these if upstream refactors `PanelProvider`.
+  2. **`->renderHook(PanelsRenderHook::HEAD_END, ...)`** — injects
+     `resources/css/simhost-overlay.css` into all three panels (admin,
+     app, server). Used for the gold-glow utility and any future
+     custom-styled elements; the main palette comes from `->colors()`
+     above, not this file.
 
 ---
 
@@ -34,10 +43,14 @@ either net-new or use Laravel/Filament's standard override mechanism
 (`resources/views/vendor/...`, `lang/<locale>/...`). Merge conflicts
 should never happen on these.
 
-- `resources/css/simhost-overlay.css` — single-file CSS overlay that
-  retints Pelican's brand tokens to SimHost red/gold/black. Loaded by
-  the Filament render hook in `PanelProvider.php`. Vite auto-discovers
-  it via `globSync('resources/css/**/*.css')` in `vite.config.js`.
+- `resources/css/simhost-overlay.css` — **trimmed-down** overlay that
+  now only carries: the brand HSL token aliases (for reference) and
+  the `.simhost-glow` utility (matches the storefront's card-glow
+  effect). Loaded by the Filament render hook in `PanelProvider.php`.
+  Vite auto-discovers it via `globSync('resources/css/**/*.css')`. The
+  main palette is set in `PanelProvider->colors([])` because Filament
+  v5's compiled utility classes don't respect runtime CSS variable
+  overrides.
 
 - `docker-compose.yml` + `.env.compose.example` — **production config.**
   Panel + MariaDB + Redis bound to `127.0.0.1:8181`, designed to run

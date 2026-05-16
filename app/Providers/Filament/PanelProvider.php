@@ -17,6 +17,7 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider as BasePanelProvider;
+use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -79,6 +80,18 @@ abstract class PanelProvider extends BasePanelProvider
             ->authMiddleware([
                 Authenticate::class,
                 RequireTwoFactorAuthentication::class,
+            ])
+            // SIMHOST: brand palette. Filament generates the full 50-950
+            // Tailwind palette from each hex and compiles those classes
+            // into the panel build — this is the only way to reach the
+            // already-compiled Filament utility classes; a runtime CSS
+            // overlay can't touch them.
+            // primary = SimVendor red HSL(0 84% 55%), warning = gold HSL(42 85% 55%)
+            ->colors([
+                'primary' => Color::hex('#ED2C2C'),
+                'danger' => Color::hex('#ED2C2C'),
+                'warning' => Color::hex('#EEB32B'),
+                'gray' => Color::Zinc,
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
